@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<title>سيادية قطع الغيار السحابية | Sovereign Part-Cloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--bg-2:#111;--surface:#171717;--surface-2:#1c1c1c;--surface-3:#222;
+  --border:#262626;--border-gold:#3a2f15;
+  --gold:#D4AF37;--gold-bright:#F4CF5B;--gold-dim:#8a7327;
+  --text:#f5f5f5;--text-dim:#a3a3a3;--text-mute:#6b6b6b;
+  --success:#34d399;--danger:#f87171;--warning:#fbbf24;--info:#818cf8;
+  --radius:14px;--radius-sm:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Tajawal',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body{background:radial-gradient(ellipse at top,rgba(212,175,55,.05) 0%,transparent 50%),radial-gradient(ellipse at bottom,rgba(212,175,55,.03) 0%,transparent 50%),var(--bg)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+
+/* === Splash === */
+.splash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at center,rgba(212,175,55,.08) 0%,transparent 60%),var(--bg);transition:opacity .4s ease,visibility .4s}
+.splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.splash-logo{width:88px;height:88px;border-radius:24px;background:linear-gradient(135deg,#1a1a1a,#0a0a0a);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(212,175,55,.25),inset 0 1px 0 rgba(212,175,55,.3);margin-bottom:24px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 40px rgba(212,175,55,.25),inset 0 1px 0 rgba(212,175,55,.3)}50%{box-shadow:0 0 60px rgba(212,175,55,.45),inset 0 1px 0 rgba(212,175,55,.5)}}
+.splash-logo svg{width:48px;height:48px}
+.splash h1{font-size:28px;font-weight:800;margin:0 0 8px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.5px;text-align:center}
+.splash .en-title{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--text-mute);letter-spacing:3px;text-transform:uppercase;margin-bottom:48px}
+.splash-subtitle{font-size:14px;color:var(--text-dim);text-align:center;margin-bottom:40px;max-width:320px;line-height:1.7}
+.mode-cards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:380px}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:right;display:flex;align-items:center;gap:16px;transition:all .25s;position:relative;overflow:hidden}
+.mode-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,175,55,.08),transparent 50%);opacity:0;transition:opacity .25s}
+.mode-card:active{transform:scale(.98)}
+.mode-card.demo{border-color:rgba(212,175,55,.3)}
+.mode-card.demo:hover::before{opacity:1}
+.mode-card.demo:hover{border-color:var(--gold)}
+.mode-card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mode-card.demo .mode-card-icon{background:linear-gradient(135deg,rgba(212,175,55,.15),rgba(212,175,55,.05));border:1px solid rgba(212,175,55,.3);color:var(--gold)}
+.mode-card.real .mode-card-icon{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-dim)}
+.mode-card-text{flex:1;text-align:right}
+.mode-card-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.mode-card.demo .mode-card-title{color:var(--gold)}
+.mode-card-desc{font-size:12px;color:var(--text-mute);line-height:1.6}
+.mode-card-arrow{color:var(--text-mute);font-size:18px}
+.splash-footer{position:absolute;bottom:24px;font-family:'Inter',sans-serif;font-size:10px;color:var(--text-mute);letter-spacing:2px}
+
+/* === App Shell === */
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1a1a1a,#0a0a0a);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-mark svg{width:18px;height:18px}
+.brand-text{min-width:0}
+.brand-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-subtitle{font-family:'Inter',sans-serif;font-size:9px;color:var(--text-mute);letter-spacing:1.5px;text-transform:uppercase}
+.mode-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.5px}
+.mode-pill.demo{background:rgba(212,175,55,.12);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
+.mode-pill.real{background:rgba(52,211,153,.12);color:var(--success);border:1px solid rgba(52,211,153,.3)}
+.mode-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.icon-btn{width:36px;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-dim);transition:all .2s}
+.icon-btn:active{transform:scale(.94);background:var(--surface-2)}
+
+/* === Page Header === */
+.page-header{padding:24px 16px 16px}
+.page-title{font-size:26px;font-weight:800;margin:0 0 6px;letter-spacing:-.5px}
+.page-subtitle{font-size:13px;color:var(--text-dim);line-height:1.6;margin:0}
+
+/* === Nav Selector === */
+.nav-select-wrap{padding:0 16px 8px}
+.nav-select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:14px;font-weight:600;text-align:right;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav-select:active{background:var(--surface-2)}
+.nav-select-current{display:flex;align-items:center;gap:10px}
+.nav-select-icon{width:18px;height:18px;color:var(--gold)}
+.nav-select-arrow{color:var(--text-mute);transition:transform .2s}
+.nav-select-arrow.open{transform:rotate(180deg)}
+.nav-menu{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);display:none;align-items:flex-end}
+.nav-menu.open{display:flex}
+.nav-menu-sheet{width:100%;background:var(--surface);border-radius:24px 24px 0 0;border-top:1px solid var(--border-gold);padding:8px 8px 24px;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.nav-menu-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:8px auto 12px}
+.nav-menu-item{width:100%;padding:14px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;text-align:right;color:var(--text);font-size:15px;font-weight:500;transition:background .15s}
+.nav-menu-item:active{background:var(--surface-2)}
+.nav-menu-item.active{background:rgba(212,175,55,.08);color:var(--gold)}
+.nav-menu-item .item-icon{width:20px;height:20px;color:var(--text-mute);flex-shrink:0}
+.nav-menu-item.active .item-icon{color:var(--gold)}
+.nav-menu-item .item-check{margin-right:auto;color:var(--gold);opacity:0}
+.nav-menu-item.active .item-check{opacity:1}
+
+/* === Content === */
+.content{padding:8px 16px 100px;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* === KPI Cards === */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.kpi-card{position:relative;background:linear-gradient(135deg,rgba(212,175,55,.06),rgba(212,175,55,.01));border:1px solid var(--border-gold);border-radius:var(--radius);padding:16px;overflow:hidden;transition:all .2s}
+.kpi-card.full{grid-column:span 2}
+.kpi-card.clickable{cursor:pointer}
+.kpi-card.clickable:active{transform:scale(.98);border-color:var(--gold)}
+.kpi-card.clickable:hover .kpi-card-arrow{color:var(--gold);transform:translateX(-3px)}
+.kpi-card::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle at top right,rgba(212,175,55,.15),transparent 70%);pointer-events:none}
+.kpi-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kpi-card-icon{width:34px;height:34px;border-radius:9px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.25);display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.kpi-card-icon svg{width:18px;height:18px}
+.kpi-card-arrow{color:var(--text-mute);font-size:18px;transition:all .2s;font-weight:300}
+.kpi-value{font-size:28px;font-weight:800;line-height:1;margin-bottom:4px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-1px}
+.kpi-value.large{font-size:34px}
+.kpi-value.muted{background:linear-gradient(135deg,#888,#555);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi-value.danger{background:linear-gradient(135deg,#ff8585,#c34141);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi-label{font-size:12px;color:var(--text-dim);font-weight:500}
+.kpi-trend{display:inline-flex;align-items:center;gap:4px;font-family:'Inter',sans-serif;font-size:10px;font-weight:600;margin-top:6px;padding:2px 6px;border-radius:5px}
+.kpi-trend.up{background:rgba(52,211,153,.1);color:var(--success)}
+.kpi-trend.down{background:rgba(248,113,113,.1);color:var(--danger)}
+.kpi-sub{font-size:11px;color:var(--text-mute);margin-top:6px}
+
+/* === Section === */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:18px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.section-title{font-size:16px;font-weight:700;margin:0}
+.section-action{font-size:12px;color:var(--gold);font-weight:600;cursor:pointer}
+
+/* === Lists === */
+.orders-list{display:flex;flex-direction:column;gap:10px}
+.order-row{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .15s}
+.order-row:active{transform:scale(.99);background:var(--surface-3)}
+.order-info{flex:1;min-width:0}
+.order-id{font-family:'Inter',sans-serif;font-size:11px;color:var(--text-mute);font-weight:600;letter-spacing:.5px}
+.order-name{font-size:14px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-meta{font-size:11px;color:var(--text-mute);margin-top:3px;font-family:'Inter',sans-serif}
+.order-side{text-align:left;flex-shrink:0;margin-right:10px}
+.order-amount{font-size:14px;font-weight:700;color:var(--gold);font-family:'Inter',sans-serif}
+.status-badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:600;letter-spacing:.3px;margin-top:4px}
+.status-badge.pending{background:rgba(251,191,36,.12);color:var(--warning);border:1px solid rgba(251,191,36,.25)}
+.status-badge.licensed{background:rgba(52,211,153,.12);color:var(--success);border:1px solid rgba(52,211,153,.25)}
+.status-badge.printing{background:rgba(212,175,55,.12);color:var(--gold);border:1px solid rgba(212,175,55,.25)}
+.status-badge.delivered{background:rgba(99,102,241,.12);color:var(--info);border:1px solid rgba(99,102,241,.25)}
+.status-badge.failed{background:rgba(248,113,113,.12);color:var(--danger);border:1px solid rgba(248,113,113,.25)}
+.status-badge.active{background:rgba(52,211,153,.12);color:var(--success);border:1px solid rgba(52,211,153,.25)}
+.status-badge.compliant{background:rgba(52,211,153,.12);color:var(--success);border:1px solid rgba(52,211,153,.25)}
+.status-badge.review{background:rgba(251,191,36,.12);color:var(--warning);border:1px solid rgba(251,191,36,.25)}
+
+.empty-state{padding:40px 16px;text-align:center;color:var(--text-mute);font-size:13px}
+.empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.4}
+.empty-state-action{margin-top:14px;display:inline-block;padding:10px 18px;border-radius:10px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);color:var(--gold);font-weight:600;font-size:12px;cursor:pointer}
+
+.quick-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.quick-stat{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.quick-stat-label{font-size:10px;color:var(--text-mute);font-weight:500;margin-bottom:3px}
+.quick-stat-value{font-size:15px;font-weight:700;color:var(--text);font-family:'Inter',sans-serif}
+.quick-stat-value .unit{font-size:10px;color:var(--text-mute);font-family:'Tajawal',sans-serif}
+
+/* === Forms === */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:16px}
+.form-card-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.form-card-title svg{color:var(--gold);width:20px;height:20px}
+.form-grid{display:flex;flex-direction:column;gap:10px}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-size:14px;text-align:right;transition:border-color .15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--gold)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text-mute)}
+.form-textarea{min-height:80px;resize:vertical;font-family:inherit}
+.form-select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:36px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-label{font-size:12px;color:var(--text-dim);font-weight:500;margin-bottom:6px;display:block}
+.btn-primary{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#0a0a0a;font-weight:700;padding:14px;border-radius:10px;width:100%;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;margin-top:8px}
+.btn-primary:active{transform:scale(.98);filter:brightness(.9)}
+.btn-secondary{background:var(--surface-2);color:var(--text);font-weight:600;padding:12px;border-radius:10px;width:100%;font-size:13px;border:1px solid var(--border);transition:all .15s}
+.btn-secondary:active{background:var(--surface-3)}
+.btn-danger{background:rgba(248,113,113,.1);color:var(--danger);border:1px solid rgba(248,113,113,.3);padding:10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+
+/* === Search === */
+.search-bar{position:relative;margin-top:16px}
+.search-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 14px 14px 44px;color:var(--text);font-size:14px;text-align:right}
+.search-input:focus{outline:none;border-color:var(--gold)}
+.search-input::placeholder{color:var(--text-mute)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-mute);pointer-events:none}
+
+/* === Twin / Part Cards === */
+.parts-grid{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.part-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:all .2s;cursor:pointer}
+.part-card:active{transform:scale(.99);border-color:var(--border-gold)}
+.part-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.part-card-info{flex:1;min-width:0}
+.part-card-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.part-card-num{font-family:'Inter',sans-serif;font-size:11px;color:var(--text-mute);font-weight:600;letter-spacing:.5px}
+.part-card-price{font-size:18px;font-weight:800;color:var(--gold);font-family:'Inter',sans-serif;text-align:left;flex-shrink:0}
+.part-card-price .currency{font-size:10px;color:var(--text-mute);font-family:'Tajawal',sans-serif;font-weight:500}
+.part-card-meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.part-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);font-size:10px;color:var(--text-dim);font-weight:500}
+.part-tag.gold{background:rgba(212,175,55,.08);border-color:rgba(212,175,55,.25);color:var(--gold)}
+.part-card-desc{font-size:12px;color:var(--text-dim);line-height:1.6;margin:8px 0}
+.part-card-actions{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.part-card-btn{flex:1;padding:10px;border-radius:8px;font-size:12px;font-weight:600;text-align:center;transition:all .15s}
+.part-card-btn.gold{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);color:var(--gold)}
+.part-card-btn.gold:active{background:rgba(212,175,55,.2)}
+.part-card-btn.ghost{background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim)}
+.part-card-btn.ghost:active{background:var(--surface-3)}
+
+/* === Modal === */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:flex-end;animation:fadeIn .2s}
+.modal-overlay.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-height:92vh;background:var(--surface);border-radius:24px 24px 0 0;border-top:1px solid var(--border-gold);overflow-y:auto;animation:slideUp .3s ease;-webkit-overflow-scrolling:touch}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:10px auto}
+.modal-header{padding:8px 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:5}
+.modal-title{font-size:17px;font-weight:700;margin:0}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:16px}
+.modal-body{padding:18px}
+.modal-footer{padding:14px 18px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--surface);display:flex;gap:10px}
+
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.detail-row:last-child{border-bottom:none}
+.detail-label{color:var(--text-dim);font-weight:500}
+.detail-value{color:var(--text);font-weight:600;font-family:'Inter',sans-serif}
+.detail-value.gold{color:var(--gold)}
+.detail-value.ar{font-family:'Tajawal',sans-serif}
+
+/* === Tabs === */
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin-top:14px;overflow-x:auto}
+.tab{flex:1;min-width:fit-content;padding:10px 14px;border-radius:9px;font-size:12px;font-weight:600;color:var(--text-dim);white-space:nowrap;transition:all .15s}
+.tab.active{background:rgba(212,175,55,.12);color:var(--gold);border:1px solid rgba(212,175,55,.25)}
+
+/* === Timeline === */
+.timeline{position:relative;padding-right:28px;margin-top:14px}
+.timeline::before{content:'';position:absolute;right:10px;top:8px;bottom:8px;width:2px;background:var(--border)}
+.timeline-item{position:relative;padding-bottom:18px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-dot{position:absolute;right:-23px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border);z-index:1}
+.timeline-item.done .timeline-dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.2)}
+.timeline-item.current .timeline-dot{background:var(--surface);border-color:var(--gold);animation:ping 1.5s ease-in-out infinite}
+@keyframes ping{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.4)}50%{box-shadow:0 0 0 8px rgba(212,175,55,0)}}
+.timeline-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.timeline-item.done .timeline-title{color:var(--text)}
+.timeline-item:not(.done):not(.current) .timeline-title{color:var(--text-mute)}
+.timeline-time{font-size:11px;color:var(--text-mute);font-family:'Inter',sans-serif}
+
+/* === Progress === */
+.progress{width:100%;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--gold-bright),var(--gold));border-radius:4px;transition:width .4s ease}
+.progress-bar.success{background:linear-gradient(90deg,#34d399,#10b981)}
+.progress-bar.danger{background:linear-gradient(90deg,#f87171,#dc2626)}
+
+/* === Filter pills === */
+.filter-pills{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.filter-pills::-webkit-scrollbar{display:none}
+.filter-pill{padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-dim);white-space:nowrap;transition:all .15s}
+.filter-pill.active{background:rgba(212,175,55,.12);color:var(--gold);border-color:rgba(212,175,55,.4)}
+
+/* === Charts (Pure CSS) === */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding:14px 8px 0;border-bottom:1px solid var(--border);margin-top:14px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.bar{width:100%;background:linear-gradient(180deg,var(--gold-bright),var(--gold-dim));border-radius:6px 6px 0 0;min-height:4px;transition:height .6s ease;position:relative}
+.bar.dim{background:linear-gradient(180deg,#444,#333)}
+.bar-val{font-size:9px;color:var(--gold);font-weight:700;font-family:'Inter',sans-serif;white-space:nowrap;position:absolute;top:-16px;left:50%;transform:translateX(-50%)}
+.bar-label{font-size:10px;color:var(--text-mute);font-weight:500}
+
+.donut{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.donut::before{content:'';position:absolute;inset:14px;background:var(--surface);border-radius:50%}
+.donut-inner{position:relative;z-index:1;text-align:center}
+.donut-val{font-size:22px;font-weight:800;color:var(--gold);font-family:'Inter',sans-serif;line-height:1}
+.donut-label{font-size:10px;color:var(--text-mute);margin-top:2px}
+
+.legend{display:flex;flex-direction:column;gap:8px;flex:1}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.legend-text{flex:1;color:var(--text-dim)}
+.legend-val{color:var(--text);font-weight:700;font-family:'Inter',sans-serif}
+
+/* === Compliance bar === */
+.comp-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:12px}
+.comp-row:last-child{border-bottom:none}
+.comp-name{font-size:13px;font-weight:600;flex:1;min-width:0}
+.comp-bar-wrap{flex:1;max-width:120px}
+.comp-pct{font-size:13px;font-weight:700;color:var(--gold);font-family:'Inter',sans-serif;min-width:42px;text-align:left}
+
+/* === Floating action === */
+.fab{position:fixed;bottom:24px;left:24px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#0a0a0a;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(212,175,55,.4);z-index:40;transition:all .2s}
+.fab:active{transform:scale(.94)}
+
+/* === Toast === */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border-gold);color:var(--text);padding:12px 18px;border-radius:12px;font-size:13px;font-weight:500;z-index:400;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:all .3s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;visibility:visible;bottom:90px}
+.toast.success{border-color:rgba(52,211,153,.4)}
+.toast.error{border-color:rgba(248,113,113,.4)}
+
+/* === Demo hint === */
+.demo-hint{position:fixed;bottom:16px;left:16px;right:16px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--gold);z-index:30;backdrop-filter:blur(10px)}
+.demo-hint svg{flex-shrink:0;width:16px;height:16px}
+.demo-hint button{margin-right:auto;color:var(--text-dim);font-size:18px;line-height:1;padding:4px}
+
+/* === Cart counter === */
+.cart-badge{position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#0a0a0a;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;font-family:'Inter',sans-serif}
+
+/* === Stepper === */
+.stepper{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:6px}
+.stepper button{width:32px;height:32px;border-radius:6px;background:var(--surface);color:var(--gold);font-size:18px;font-weight:700}
+.stepper button:active{background:var(--surface-3)}
+.stepper-val{flex:1;text-align:center;font-size:16px;font-weight:700;font-family:'Inter',sans-serif}
+
+@media (min-width:480px){
+  .quick-stats{grid-template-columns:repeat(4,1fr)}
+  .parts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH ============ -->
+<div class="splash" id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 24 24" fill="none">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F4CF5B"/><stop offset="100%" stop-color="#8a7327"/></linearGradient></defs>
+      <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="url(#g1)" stroke-width="1.5"/>
+      <path d="M12 2v20M3 7l9 5 9-5M3 17l9-5 9 5" stroke="url(#g1)" stroke-width="1.2" opacity="0.6"/>
+      <circle cx="12" cy="12" r="2" fill="url(#g1)"/>
+    </svg>
+  </div>
+  <h1>سيادية قطع الغيار</h1>
+  <div class="en-title">Sovereign Part-Cloud</div>
+  <p class="splash-subtitle">منصة سحابية سيادية لإدارة التوائم الرقمية لقطع الغيار الصناعية وتراخيص التصنيع</p>
+
+  <div class="mode-cards">
+    <button class="mode-card demo" onclick="enterApp('demo')">
+      <div class="mode-card-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M2 3h20v14H2z"/><path d="M8 21h8M12 17v4"/><path d="M6 8l3 3 5-5"/>
+        </svg>
+      </div>
+      <div class="mode-card-text">
+        <div class="mode-card-title">عرض توضيحي للمستثمر</div>
+        <div class="mode-card-desc">بيانات وهمية كاملة • طلبات • شركات • تحليلات جاهزة</div>
+      </div>
+      <div class="mode-card-arrow">‹</div>
+    </button>
+
+    <button class="mode-card real" onclick="enterApp('real')">
+      <div class="mode-card-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 22V12M3 7l9 5 9-5"/>
+        </svg>
+      </div>
+      <div class="mode-card-text">
+        <div class="mode-card-title">حساب حقيقي للتجربة</div>
+        <div class="mode-card-desc">ابدأ من الصفر • تجربة العملاء الفعلية</div>
+      </div>
+      <div class="mode-card-arrow">‹</div>
+    </button>
+  </div>
+
+  <div class="splash-footer">ARKANE AI · POWERED BY KSA</div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app" style="display:none">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="#D4AF37" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="2" fill="#D4AF37"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">سيادية قطع الغيار</div>
+        <div class="brand-subtitle">SOVEREIGN PART-CLOUD</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="mode-pill" id="modePill"><span class="dot"></span><span id="modeLabel">DEMO</span></span>
+      <button class="icon-btn" onclick="resetMode()" title="تبديل وضع التشغيل" aria-label="العودة للشاشة الرئيسية">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 14l-4-4 4-4"/>
+          <path d="M5 10h11a4 4 0 0 1 4 4v4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title" id="pageTitle">لوحة التحكم</h1>
+    <p class="page-subtitle" id="pageSubtitle">نظرة عامة على أداء المنصة والمؤشرات الرئيسية</p>
+  </div>
+
+  <!-- Nav Selector -->
+  <div class="nav-select-wrap">
+    <button class="nav-select" onclick="toggleNav()">
+      <span class="nav-select-current">
+        <svg class="nav-select-icon" id="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span id="currentNavLabel">لوحة التحكم</span>
+      </span>
+      <svg class="nav-select-arrow" id="navArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- ===== PAGE 1: DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card clickable" onclick="navTo('oem')">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg></div>
+            <span class="kpi-card-arrow">‹</span>
+          </div>
+          <div class="kpi-value" id="kpiTwins">0</div>
+          <div class="kpi-label">التوائم الرقمية</div>
+          <div class="kpi-trend up" id="trendTwins" style="display:none"></div>
+        </div>
+
+        <div class="kpi-card clickable" onclick="navTo('orders')">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/><path d="M9 16h6"/></svg></div>
+            <span class="kpi-card-arrow">‹</span>
+          </div>
+          <div class="kpi-value" id="kpiOrders">0</div>
+          <div class="kpi-label">طلبات التصنيع</div>
+          <div class="kpi-trend up" id="trendOrders" style="display:none"></div>
+        </div>
+
+        <div class="kpi-card clickable" onclick="navTo('regulatory')">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><circle cx="9" cy="9" r="0.5" fill="currentColor"/><circle cx="9" cy="13" r="0.5" fill="currentColor"/></svg></div>
+            <span class="kpi-card-arrow">‹</span>
+          </div>
+          <div class="kpi-value" id="kpiCompanies">0</div>
+          <div class="kpi-label">الشركات المعتمدة</div>
+          <div class="kpi-trend up" id="trendCompanies" style="display:none"></div>
+        </div>
+
+        <div class="kpi-card clickable" onclick="navTo('orders')">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M10.85 12.15L19 4M18 5l2 2M15 8l2 2"/></svg></div>
+            <span class="kpi-card-arrow">‹</span>
+          </div>
+          <div class="kpi-value" id="kpiLicenses">0</div>
+          <div class="kpi-label">تراخيص نشطة</div>
+          <div class="kpi-trend up" id="trendLicenses" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><h2 class="section-title">إحصائيات سريعة</h2></div>
+        <div class="quick-stats">
+          <div class="quick-stat"><div class="quick-stat-label">إجمالي الإيرادات</div><div class="quick-stat-value"><span id="qsRevenue">0</span> <span class="unit">SAR</span></div></div>
+          <div class="quick-stat"><div class="quick-stat-label">إجمالي الإتاوات</div><div class="quick-stat-value"><span id="qsRoyalties">0</span> <span class="unit">SAR</span></div></div>
+          <div class="quick-stat"><div class="quick-stat-label">معدل التسليم</div><div class="quick-stat-value"><span id="qsDelivery">0</span>%</div></div>
+          <div class="quick-stat"><div class="quick-stat-label">المحتوى المحلي</div><div class="quick-stat-value"><span id="qsLocal">0</span>%</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">آخر طلبات التصنيع</h2>
+          <span class="section-action" onclick="navTo('orders')">عرض الكل ›</span>
+        </div>
+        <div id="dashOrdersContainer"></div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 2: OEM ===== -->
+    <div class="page" id="page-oem">
+      <div class="form-card">
+        <div class="form-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          رفع توأم رقمي جديد
+        </div>
+        <div class="form-grid">
+          <input class="form-input" id="oem-name" placeholder="اسم القطعة">
+          <input class="form-input" id="oem-num" placeholder="رقم القطعة">
+          <input class="form-input" id="oem-mat" placeholder="المادة (مثل: Stainless Steel 316)">
+          <div class="form-row">
+            <input class="form-input" id="oem-price" type="number" placeholder="السعر (SAR)">
+            <input class="form-input" id="oem-royalty" type="number" placeholder="الإتاوة %" value="10">
+          </div>
+          <select class="form-select" id="oem-process">
+            <option value="طباعة معدنية 3D">طباعة معدنية 3D</option>
+            <option value="طباعة بوليمر">طباعة بوليمر</option>
+            <option value="CNC تشغيل">CNC تشغيل</option>
+            <option value="صب دقيق">صب دقيق</option>
+          </select>
+          <textarea class="form-textarea" id="oem-desc" placeholder="وصف القطعة..."></textarea>
+          <button class="btn-primary" onclick="oemUpload()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            رفع التوأم الرقمي
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">التوائم الرقمية المسجلة</h2>
+          <span class="section-action" id="oemCount">0</span>
+        </div>
+        <div id="oemList"></div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 3: BUYER ===== -->
+    <div class="page" id="page-buyer">
+      <div class="search-bar">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="buyerSearch" placeholder="ابحث باسم القطعة أو الرقم..." oninput="renderBuyer()">
+      </div>
+
+      <div class="filter-pills" id="buyerFilters">
+        <button class="filter-pill active" data-filter="all" onclick="setBuyerFilter('all')">الكل</button>
+        <button class="filter-pill" data-filter="metal" onclick="setBuyerFilter('metal')">معدنية</button>
+        <button class="filter-pill" data-filter="polymer" onclick="setBuyerFilter('polymer')">بوليمر</button>
+        <button class="filter-pill" data-filter="cnc" onclick="setBuyerFilter('cnc')">CNC</button>
+      </div>
+
+      <div id="buyerCartBar" style="display:none;background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(212,175,55,.04));border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:12px 16px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <div style="font-size:11px;color:var(--text-mute)">السلة</div>
+          <div style="font-size:14px;font-weight:700;color:var(--gold)" id="cartSummary">0 طلبات</div>
+        </div>
+        <button class="btn-primary" style="margin:0;width:auto;padding:10px 18px" onclick="showCart()">عرض السلة ›</button>
+      </div>
+
+      <div id="buyerList" class="parts-grid"></div>
+    </div>
+
+    <!-- ===== PAGE 4: ORDERS ===== -->
+    <div class="page" id="page-orders">
+      <div class="filter-pills" id="orderFilters">
+        <button class="filter-pill active" data-filter="all" onclick="setOrderFilter('all')">الكل (<span id="cnt-all">0</span>)</button>
+        <button class="filter-pill" data-filter="pending" onclick="setOrderFilter('pending')">بانتظار (<span id="cnt-pending">0</span>)</button>
+        <button class="filter-pill" data-filter="licensed" onclick="setOrderFilter('licensed')">مرخّص (<span id="cnt-licensed">0</span>)</button>
+        <button class="filter-pill" data-filter="printing" onclick="setOrderFilter('printing')">قيد الطباعة (<span id="cnt-printing">0</span>)</button>
+        <button class="filter-pill" data-filter="delivered" onclick="setOrderFilter('delivered')">تم التسليم (<span id="cnt-delivered">0</span>)</button>
+        <button class="filter-pill" data-filter="failed" onclick="setOrderFilter('failed')">فشل (<span id="cnt-failed">0</span>)</button>
+      </div>
+
+      <div id="ordersFullContainer" style="margin-top:14px"></div>
+    </div>
+
+    <!-- ===== PAGE 5: REGULATORY ===== -->
+    <div class="page" id="page-regulatory">
+      <div class="kpi-grid">
+        <div class="kpi-card full">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg></div>
+          </div>
+          <div class="kpi-value large" id="kpiCompliance">0%</div>
+          <div class="kpi-label">نسبة الالتزام التنظيمي</div>
+          <div class="kpi-trend up" id="trendCompliance" style="display:none"></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          </div>
+          <div class="kpi-value" id="kpiIktva">0</div>
+          <div class="kpi-label">قروض IKTVA المجمعة</div>
+          <div class="kpi-sub">SAR منذ الإطلاق</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon" style="background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.25);color:var(--danger)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          </div>
+          <div class="kpi-value danger" id="kpiFailed">0</div>
+          <div class="kpi-label">طلبات فاشلة</div>
+          <div class="kpi-sub">من أصل <span id="totalOrdersRef">0</span> طلب</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">تقرير المحتوى المحلي (LCA)</h2>
+        </div>
+        <div id="lcaTable"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">الالتزام حسب الشركة</h2>
+        </div>
+        <div id="complianceList"></div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 6: ANALYTICS ===== -->
+    <div class="page" id="page-analytics">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          </div>
+          <div class="kpi-value" id="anRevenue">0</div>
+          <div class="kpi-label">إجمالي الإيرادات (SAR)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          </div>
+          <div class="kpi-value" id="anRoyalties">0</div>
+          <div class="kpi-label">إجمالي الإتاوات (SAR)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+          </div>
+          <div class="kpi-value" id="anTwins">0</div>
+          <div class="kpi-label">التوائم الرقمية</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-header">
+            <div class="kpi-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          </div>
+          <div class="kpi-value" id="anDelivery">0%</div>
+          <div class="kpi-label">معدل التسليم</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">توزيع الطلبات حسب الحالة</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:18px;padding:14px 4px">
+          <div class="donut" id="statusDonut">
+            <div class="donut-inner"><div class="donut-val" id="donutTotal">0</div><div class="donut-label">إجمالي</div></div>
+          </div>
+          <div class="legend" id="statusLegend"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">الإيرادات الشهرية</h2>
+        </div>
+        <div class="bar-chart" id="revenueChart"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">أعلى الشركات أداءً</h2>
+        </div>
+        <div id="topCompanies"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="section-title">أعلى التوائم طلباً</h2>
+        </div>
+        <div id="topTwins"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="demo-hint" id="demoHint" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <span>هذا عرض توضيحي ببيانات وهمية للمستثمرين</span>
+    <button onclick="this.parentElement.style.display='none'">×</button>
+  </div>
+</div>
+
+<!-- Nav menu -->
+<div class="nav-menu" id="navMenu" onclick="if(event.target.id==='navMenu')toggleNav()">
+  <div class="nav-menu-sheet">
+    <div class="nav-menu-handle"></div>
+    <button class="nav-menu-item" data-page="dashboard" onclick="navTo('dashboard')">
+      <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      لوحة التحكم<span class="item-check">✓</span>
+    </button>
+    <button class="nav-menu-item" data-page="oem" onclick="navTo('oem')">
+      <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+      بوابة المصنع الأصلي<span class="item-check">✓</span>
+    </button>
+    <button class="nav-menu-item" data-page="buyer" onclick="navTo('buyer')">
+      <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      بوابة المشتري<span class="item-check">✓</span>
+    </button>
+    <button class="nav-menu-item" data-page="orders" onclick="navTo('orders')">
+      <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg>
+      طلبات التصنيع<span class="item-check">✓</span>
+    </button>
+    <button class="nav-menu-item" data-page="regulatory" onclick="navTo('regulatory')">
+      <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></svg>
+      الهيئات التنظيمية<span class="item-check">✓</span>
+    </button>
+    <button class="nav-menu-item" data-page="analytics" onclick="navTo('analytics')">
+      <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+      التحليلات<span class="item-check">✓</span>
+    </button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalTitle">عنوان</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter" style="display:none"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   SOVEREIGN PART-CLOUD - FULL MVP (Phases 1-6 unified)
+   Storage: spc_data_v1 | Mode: spc_mode | Cart: spc_cart
+========================================================================= */
+
+const STORAGE_KEY = 'spc_data_v1';
+const MODE_KEY = 'spc_mode';
+const CART_KEY = 'spc_cart';
+
+/* ---------- DEMO DATA ---------- */
+const DEMO_DATA = {
+  twins: [
+    {id:'TW-001', name:'صمام تحكم عالي الضغط', partNumber:'VC-7745', material:'Stainless Steel 316', price:1850, royalty:10, process:'طباعة معدنية 3D', desc:'صمام تحكم لخطوط أنابيب النفط', oem:'سابك', status:'نشط', createdAt:'2026-04-12'},
+    {id:'TW-002', name:'مروحة توربين صناعية', partNumber:'TF-3321', material:'Inconel 718', price:12400, royalty:10, process:'طباعة معدنية 3D', desc:'مروحة توربين عالية الحرارة', oem:'أرامكو', status:'نشط', createdAt:'2026-04-08'},
+    {id:'TW-003', name:'مفصل أنبوبي مرن', partNumber:'PJ-1109', material:'Carbon Steel', price:680, royalty:10, process:'طباعة معدنية 3D', desc:'مفصل توصيل مقاوم للاهتزاز', oem:'معادن', status:'نشط', createdAt:'2026-03-28'},
+    {id:'TW-004', name:'حامل مضخة طرد مركزي', partNumber:'PB-5582', material:'Aluminum 7075', price:2240, royalty:10, process:'طباعة معدنية 3D', desc:'حامل مضخة خفيف الوزن', oem:'سابك', status:'نشط', createdAt:'2026-03-15'},
+    {id:'TW-005', name:'غلاف محرك كهربائي', partNumber:'MH-9921', material:'Aluminum 6061', price:3100, royalty:10, process:'طباعة معدنية 3D', desc:'غلاف محرك مقاوم للحرارة', oem:'الكهرباء السعودية', status:'نشط', createdAt:'2026-03-02'},
+    {id:'TW-006', name:'مسنن نقل صناعي', partNumber:'GR-4488', material:'Steel 4140', price:920, royalty:10, process:'طباعة معدنية 3D', desc:'مسنن دقيق عالي التحمل', oem:'سابك', status:'نشط', createdAt:'2026-02-20'},
+    {id:'TW-007', name:'لوحة تبريد حرارية', partNumber:'HS-2234', material:'Copper Alloy', price:1450, royalty:10, process:'طباعة معدنية 3D', desc:'لوحة تبريد للوحات إلكترونية', oem:'الكهرباء السعودية', status:'نشط', createdAt:'2026-02-10'},
+    {id:'TW-008', name:'حلقة إحكام دوارة', partNumber:'SR-6677', material:'PEEK Polymer', price:340, royalty:10, process:'طباعة بوليمر', desc:'حلقة إحكام للتطبيقات الدقيقة', oem:'أرامكو', status:'نشط', createdAt:'2026-02-01'},
+    {id:'TW-009', name:'كوع أنبوبي 90 درجة', partNumber:'EL-1199', material:'Stainless Steel 304', price:540, royalty:10, process:'طباعة معدنية 3D', desc:'كوع توصيل قياسي', oem:'معادن', status:'نشط', createdAt:'2026-01-22'},
+    {id:'TW-010', name:'حامل مستشعر صناعي', partNumber:'SB-3344', material:'PA12 Nylon', price:180, royalty:10, process:'طباعة بوليمر', desc:'حامل مستشعرات IoT', oem:'سابك', status:'نشط', createdAt:'2026-01-15'},
+    {id:'TW-011', name:'دعامة هيكلية لحفار', partNumber:'DR-8800', material:'Titanium Ti-6Al-4V', price:8900, royalty:10, process:'طباعة معدنية 3D', desc:'دعامة معدات الحفر', oem:'أرامكو', status:'نشط', createdAt:'2025-12-28'},
+    {id:'TW-012', name:'وصلة هيدروليكية', partNumber:'HC-5566', material:'Bronze C932', price:760, royalty:10, process:'طباعة معدنية 3D', desc:'وصلة هيدروليكية مقاومة للتآكل', oem:'الكهرباء السعودية', status:'نشط', createdAt:'2025-12-15'}
+  ],
+  companies: [
+    {id:'C-01', name:'مصنع المدينة للطباعة الثلاثية', city:'المدينة المنورة', certified:true, capacity:'عالية', iktva:88},
+    {id:'C-02', name:'الجبيل المتقدمة للتصنيع', city:'الجبيل', certified:true, capacity:'عالية', iktva:94},
+    {id:'C-03', name:'ينبع للحلول الصناعية', city:'ينبع', certified:true, capacity:'متوسطة', iktva:90},
+    {id:'C-04', name:'الرياض الذكية للطباعة', city:'الرياض', certified:true, capacity:'متوسطة', iktva:87},
+    {id:'C-05', name:'الدمام للتصنيع المتقدم', city:'الدمام', certified:true, capacity:'عالية', iktva:92},
+    {id:'C-06', name:'مدن المتكاملة للتصنيع', city:'الخرج', certified:true, capacity:'عالية', iktva:89},
+    {id:'C-07', name:'القصيم الصناعية', city:'القصيم', certified:true, capacity:'متوسطة', iktva:84},
+    {id:'C-08', name:'حائل للحلول الذكية', city:'حائل', certified:true, capacity:'منخفضة', iktva:78}
+  ],
+  orders: [
+    {id:'ORD-2087', twinId:'TW-002', name:'مروحة توربين صناعية', partNumber:'TF-3321', qty:4, total:49600, royalty:4960, status:'printing', companyId:'C-02', companyName:'الجبيل المتقدمة للتصنيع', buyer:'أرامكو السعودية', date:'2026-05-06', lcaPercent:91},
+    {id:'ORD-2086', twinId:'TW-001', name:'صمام تحكم عالي الضغط', partNumber:'VC-7745', qty:12, total:22200, royalty:2220, status:'licensed', companyId:'C-01', companyName:'مصنع المدينة للطباعة الثلاثية', buyer:'سابك', date:'2026-05-05', lcaPercent:88},
+    {id:'ORD-2085', twinId:'TW-005', name:'غلاف محرك كهربائي', partNumber:'MH-9921', qty:6, total:18600, royalty:1860, status:'delivered', companyId:'C-05', companyName:'الدمام للتصنيع المتقدم', buyer:'الكهرباء السعودية', date:'2026-05-04', lcaPercent:94},
+    {id:'ORD-2084', twinId:'TW-011', name:'دعامة هيكلية لحفار', partNumber:'DR-8800', qty:2, total:17800, royalty:1780, status:'printing', companyId:'C-02', companyName:'الجبيل المتقدمة للتصنيع', buyer:'أرامكو السعودية', date:'2026-05-03', lcaPercent:96},
+    {id:'ORD-2083', twinId:'TW-007', name:'لوحة تبريد حرارية', partNumber:'HS-2234', qty:8, total:11600, royalty:1160, status:'pending', companyId:'C-04', companyName:'الرياض الذكية للطباعة', buyer:'الكهرباء السعودية', date:'2026-05-02', lcaPercent:89},
+    {id:'ORD-2082', twinId:'TW-004', name:'حامل مضخة طرد مركزي', partNumber:'PB-5582', qty:3, total:6720, royalty:672, status:'delivered', companyId:'C-01', companyName:'مصنع المدينة للطباعة الثلاثية', buyer:'سابك', date:'2026-05-01', lcaPercent:92},
+    {id:'ORD-2081', twinId:'TW-006', name:'مسنن نقل صناعي', partNumber:'GR-4488', qty:15, total:13800, royalty:1380, status:'licensed', companyId:'C-06', companyName:'مدن المتكاملة للتصنيع', buyer:'سابك', date:'2026-04-30', lcaPercent:90},
+    {id:'ORD-2080', twinId:'TW-009', name:'كوع أنبوبي 90 درجة', partNumber:'EL-1199', qty:24, total:12960, royalty:1296, status:'delivered', companyId:'C-03', companyName:'ينبع للحلول الصناعية', buyer:'معادن', date:'2026-04-29', lcaPercent:93},
+    {id:'ORD-2079', twinId:'TW-008', name:'حلقة إحكام دوارة', partNumber:'SR-6677', qty:50, total:17000, royalty:1700, status:'delivered', companyId:'C-04', companyName:'الرياض الذكية للطباعة', buyer:'أرامكو السعودية', date:'2026-04-28', lcaPercent:87},
+    {id:'ORD-2078', twinId:'TW-003', name:'مفصل أنبوبي مرن', partNumber:'PJ-1109', qty:18, total:12240, royalty:1224, status:'failed', companyId:'C-07', companyName:'القصيم الصناعية', buyer:'معادن', date:'2026-04-27', lcaPercent:85},
+    {id:'ORD-2077', twinId:'TW-012', name:'وصلة هيدروليكية', partNumber:'HC-5566', qty:10, total:7600, royalty:760, status:'delivered', companyId:'C-05', companyName:'الدمام للتصنيع المتقدم', buyer:'الكهرباء السعودية', date:'2026-04-25', lcaPercent:91},
+    {id:'ORD-2076', twinId:'TW-010', name:'حامل مستشعر صناعي', partNumber:'SB-3344', qty:80, total:14400, royalty:1440, status:'delivered', companyId:'C-08', companyName:'حائل للحلول الذكية', buyer:'سابك', date:'2026-04-23', lcaPercent:78},
+    {id:'ORD-2075', twinId:'TW-002', name:'مروحة توربين صناعية', partNumber:'TF-3321', qty:2, total:24800, royalty:2480, status:'failed', companyId:'C-08', companyName:'حائل للحلول الذكية', buyer:'أرامكو السعودية', date:'2026-04-20', lcaPercent:82}
+  ],
+  licenses: 47,
+  monthlyRevenue: [
+    {month:'ديسمبر', value:185000},
+    {month:'يناير', value:212000},
+    {month:'فبراير', value:248000},
+    {month:'مارس', value:298000},
+    {month:'أبريل', value:347000},
+    {month:'مايو', value:420000}
+  ]
+};
+
+const EMPTY_DATA = {
+  twins:[], companies:[], orders:[], licenses:0,
+  monthlyRevenue:[]
+};
+
+/* ---------- State helpers ---------- */
+function getMode(){ return localStorage.getItem(MODE_KEY); }
+function setMode(m){ localStorage.setItem(MODE_KEY, m); }
+function getData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return null;
+  try{ return JSON.parse(raw); }catch{ return null; }
+}
+function saveData(d){ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+function getCart(){
+  const raw = localStorage.getItem(CART_KEY);
+  if(!raw) return [];
+  try{ return JSON.parse(raw); }catch{ return []; }
+}
+function saveCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); }
+
+/* ---------- Computed metrics ---------- */
+function computeMeta(data){
+  const totalRevenue = data.orders.reduce((s,o)=>s+(o.total||0),0);
+  const totalRoyalties = data.orders.reduce((s,o)=>s+(o.royalty||0),0);
+  const delivered = data.orders.filter(o=>o.status==='delivered').length;
+  const failed = data.orders.filter(o=>o.status==='failed').length;
+  const completed = delivered + failed;
+  const deliveryRate = completed>0 ? Math.round((delivered/completed)*100*10)/10 : 0;
+  const lcaSum = data.orders.reduce((s,o)=>s+(o.lcaPercent||0),0);
+  const avgLocalContent = data.orders.length>0 ? Math.round((lcaSum/data.orders.length)*10)/10 : 0;
+  const iktvaCredits = Math.round(totalRevenue * 1.3);
+  const totalOrders = data.orders.length;
+  const compliantOrders = data.orders.filter(o=>(o.lcaPercent||0)>=70).length;
+  const regCompliance = totalOrders>0 ? Math.round((compliantOrders/totalOrders)*100) : 0;
+  return {totalRevenue,totalRoyalties,deliveryRate,avgLocalContent,iktvaCredits,failedOrders:failed,totalOrders,regCompliance};
+}
+
+/* ---------- Splash / mode ---------- */
+function enterApp(mode){
+  setMode(mode);
+  const existing = getData();
+  if(!existing || existing.__mode !== mode){
+    const fresh = mode==='demo' ? JSON.parse(JSON.stringify(DEMO_DATA)) : JSON.parse(JSON.stringify(EMPTY_DATA));
+    fresh.__mode = mode;
+    saveData(fresh);
+    saveCart([]);
+  }
+  const splash = document.getElementById('splash');
+  splash.classList.add('hidden');
+  setTimeout(()=>{
+    splash.style.display='none';
+    document.getElementById('app').style.display='flex';
+    // Reset to dashboard view
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-dashboard').classList.add('active');
+    document.querySelectorAll('.nav-menu-item').forEach(i=>i.classList.remove('active'));
+    const dashItem = document.querySelector('.nav-menu-item[data-page="dashboard"]');
+    if(dashItem) dashItem.classList.add('active');
+    document.getElementById('pageTitle').textContent = PAGE_INFO.dashboard.title;
+    document.getElementById('pageSubtitle').textContent = PAGE_INFO.dashboard.subtitle;
+    document.getElementById('currentNavLabel').textContent = PAGE_INFO.dashboard.label;
+    renderAll();
+  }, 300);
+}
+function resetMode(){
+  const body = `
+    <div style="text-align:center;padding:8px 0">
+      <div style="width:54px;height:54px;border-radius:50%;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--gold)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:6px">تبديل وضع التشغيل</div>
+      <div style="font-size:12px;color:var(--text-dim);line-height:1.7;max-width:280px;margin:0 auto">
+        سيتم العودة لشاشة اختيار الوضع.<br>
+        <span style="color:var(--warning)">⚠ سيتم مسح البيانات الحالية</span>
+      </div>
+    </div>
+  `;
+  const footer = `
+    <button class="btn-secondary" onclick="closeModal()">إلغاء</button>
+    <button class="btn-primary" style="margin:0;background:linear-gradient(135deg,#fbbf24,#f59e0b)" onclick="doResetMode()">تأكيد التبديل</button>
+  `;
+  openModal('تبديل الوضع', body, footer);
+}
+
+function doResetMode(){
+  localStorage.removeItem(MODE_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(CART_KEY);
+  closeModal();
+  // Show splash again without full reload (more reliable in webviews)
+  document.getElementById('app').style.display='none';
+  const splash = document.getElementById('splash');
+  splash.style.display='flex';
+  splash.classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+/* ---------- Helpers ---------- */
+function formatNum(n){ if(n===undefined||n===null) return '0'; return new Intl.NumberFormat('en-US').format(Math.round(n)); }
+function formatNumShort(n){
+  if(!n) return '0';
+  if(n>=1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
+  if(n>=1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';
+  return formatNum(n);
+}
+function statusLabel(s){ return {pending:'بانتظار الموافقة', licensed:'مرخّص', printing:'قيد الطباعة', delivered:'تم التسليم', failed:'فشل'}[s] || s; }
+function processIcon(p){
+  if(p&&p.includes('معدن')) return 'metal';
+  if(p&&p.includes('بوليمر')) return 'polymer';
+  if(p&&p.includes('CNC')) return 'cnc';
+  return 'other';
+}
+function nextStatus(s){ return {pending:'licensed', licensed:'printing', printing:'delivered'}[s] || null; }
+function genId(prefix){ return prefix+'-'+Math.random().toString(36).substr(2,5).toUpperCase(); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show '+type;
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ---------- Modal ---------- */
+function openModal(title, body, footer){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalBody').innerHTML=body;
+  const f=document.getElementById('modalFooter');
+  if(footer){ f.innerHTML=footer; f.style.display='flex'; } else { f.style.display='none'; }
+  document.getElementById('modal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+/* ---------- Nav ---------- */
+const PAGE_INFO = {
+  dashboard:{title:'لوحة التحكم', subtitle:'نظرة عامة على أداء المنصة والمؤشرات الرئيسية', label:'لوحة التحكم'},
+  oem:{title:'بوابة المصنع الأصلي', subtitle:'إدارة التوائم الرقمية وتحديد التراخيص', label:'بوابة المصنع الأصلي'},
+  buyer:{title:'بوابة المشتري الصناعي', subtitle:'تصفح المخزون السحابي واطلب تراخيص التصنيع', label:'بوابة المشتري'},
+  orders:{title:'طلبات التصنيع', subtitle:'تتبع دورة حياة كل طلب من الترخيص إلى التسليم', label:'طلبات التصنيع'},
+  regulatory:{title:'بوابة الهيئات التنظيمية', subtitle:'مراقبة الالتزام بالمحتوى المحلي وضمان جودة الإنتاج', label:'الهيئات التنظيمية'},
+  analytics:{title:'التحليلات والتقارير', subtitle:'مؤشرات الأداء الرئيسية وتحليلات السوق', label:'تحليلات'}
+};
+
+function toggleNav(){
+  const m=document.getElementById('navMenu');
+  const a=document.getElementById('navArrow');
+  m.classList.toggle('open');
+  a.classList.toggle('open');
+}
+function navTo(page){
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  // Update nav items
+  document.querySelectorAll('.nav-menu-item').forEach(i=>i.classList.remove('active'));
+  const item=document.querySelector(`.nav-menu-item[data-page="${page}"]`);
+  if(item) item.classList.add('active');
+  // Update header
+  const info=PAGE_INFO[page];
+  document.getElementById('pageTitle').textContent=info.title;
+  document.getElementById('pageSubtitle').textContent=info.subtitle;
+  document.getElementById('currentNavLabel').textContent=info.label;
+  // Render that page
+  if(page==='dashboard') renderDashboard();
+  if(page==='oem') renderOEM();
+  if(page==='buyer') renderBuyer();
+  if(page==='orders') renderOrdersPage();
+  if(page==='regulatory') renderRegulatory();
+  if(page==='analytics') renderAnalytics();
+  // Close nav menu
+  if(document.getElementById('navMenu').classList.contains('open')) toggleNav();
+  // Scroll top
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   PAGE 1: DASHBOARD
+============================================================ */
+function renderDashboard(){
+  const data = getData() || EMPTY_DATA;
+  const meta = computeMeta(data);
+  const mode = getMode();
+
+  document.getElementById('kpiTwins').textContent = data.twins.length;
+  document.getElementById('kpiOrders').textContent = data.orders.length;
+  document.getElementById('kpiCompanies').textContent = data.companies.length;
+  document.getElementById('kpiLicenses').textContent = data.licenses || 0;
+
+  ['kpiTwins','kpiOrders','kpiCompanies','kpiLicenses'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el.textContent==='0') el.classList.add('muted'); else el.classList.remove('muted');
+  });
+
+  if(mode==='demo'){
+    setTrend('trendTwins','+3 هذا الشهر', true);
+    setTrend('trendOrders','+18% عن السابق', true);
+    setTrend('trendCompanies','+2 جديدة', true);
+    setTrend('trendLicenses','+12% نمو', true);
+  } else {
+    ['trendTwins','trendOrders','trendCompanies','trendLicenses'].forEach(id=>{
+      document.getElementById(id).style.display='none';
+    });
+  }
+
+  document.getElementById('qsRevenue').textContent = formatNumShort(meta.totalRevenue);
+  document.getElementById('qsRoyalties').textContent = formatNumShort(meta.totalRoyalties);
+  document.getElementById('qsDelivery').textContent = meta.deliveryRate;
+  document.getElementById('qsLocal').textContent = meta.avgLocalContent;
+
+  renderDashOrders(data.orders);
+}
+
+function setTrend(id, text, up){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.style.display='inline-flex';
+  el.classList.toggle('up', up);
+  el.classList.toggle('down', !up);
+  el.innerHTML = `<span>${up?'↑':'↓'}</span> ${text}`;
+}
+
+function renderDashOrders(orders){
+  const c = document.getElementById('dashOrdersContainer');
+  if(!orders || orders.length===0){
+    c.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg>
+      <div>لا توجد طلبات تصنيع بعد</div>
+      <div class="empty-state-action" onclick="navTo('buyer')">ابدأ من بوابة المشتري ›</div>
+    </div>`;
+    return;
+  }
+  const recent = [...orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  c.innerHTML = `<div class="orders-list">${recent.map(o=>`
+    <div class="order-row" onclick="showOrderDetail('${o.id}')">
+      <div class="order-info">
+        <div class="order-id">${o.id}</div>
+        <div class="order-name">${o.name}</div>
+        <div class="order-meta">${o.partNumber} · ${o.qty} وحدة · ${o.date}</div>
+      </div>
+      <div class="order-side">
+        <div class="order-amount">${formatNum(o.total)} <span style="font-size:10px;color:var(--text-mute)">SAR</span></div>
+        <span class="status-badge ${o.status}">${statusLabel(o.status)}</span>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+/* ============================================================
+   PAGE 2: OEM PORTAL
+============================================================ */
+function renderOEM(){
+  const data = getData() || EMPTY_DATA;
+  const c = document.getElementById('oemList');
+  document.getElementById('oemCount').textContent = data.twins.length;
+
+  if(data.twins.length===0){
+    c.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <div>لم تقم برفع توائم رقمية بعد</div>
+      <div style="font-size:11px;margin-top:6px">استخدم النموذج أعلاه لرفع أول توأم رقمي</div>
+    </div>`;
+    return;
+  }
+
+  c.innerHTML = `<div class="parts-grid">${data.twins.map(t=>`
+    <div class="part-card" onclick="showTwinDetail('${t.id}')">
+      <div class="part-card-top">
+        <div class="part-card-info">
+          <div class="part-card-name">${t.name}</div>
+          <div class="part-card-num">${t.partNumber}</div>
+        </div>
+        <div class="part-card-price">${formatNum(t.price)}<div class="currency">SAR</div></div>
+      </div>
+      <div class="part-card-meta">
+        <span class="part-tag gold">${t.process}</span>
+        <span class="part-tag">${t.material}</span>
+        <span class="part-tag">إتاوة ${t.royalty}%</span>
+      </div>
+      ${t.desc ? `<div class="part-card-desc">${t.desc}</div>` : ''}
+      <div class="part-card-actions">
+        <div class="part-card-btn ghost" onclick="event.stopPropagation();showTwinDetail('${t.id}')">عرض التفاصيل</div>
+        <div class="part-card-btn gold" onclick="event.stopPropagation();deleteTwin('${t.id}')">حذف</div>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function oemUpload(){
+  const name = document.getElementById('oem-name').value.trim();
+  const num = document.getElementById('oem-num').value.trim();
+  const mat = document.getElementById('oem-mat').value.trim();
+  const price = parseFloat(document.getElementById('oem-price').value);
+  const royalty = parseFloat(document.getElementById('oem-royalty').value) || 10;
+  const process = document.getElementById('oem-process').value;
+  const desc = document.getElementById('oem-desc').value.trim();
+
+  if(!name || !num || !mat || !price){
+    toast('الرجاء تعبئة جميع الحقول الإلزامية', 'error');
+    return;
+  }
+  if(price<=0){ toast('السعر يجب أن يكون أكبر من 0', 'error'); return; }
+
+  const data = getData() || EMPTY_DATA;
+  data.twins.unshift({
+    id: genId('TW'),
+    name, partNumber:num, material:mat, price, royalty, process, desc,
+    oem: 'المستخدم الحالي',
+    status:'نشط',
+    createdAt: todayISO()
+  });
+  saveData(data);
+
+  // Clear form
+  ['oem-name','oem-num','oem-mat','oem-price','oem-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('oem-royalty').value='10';
+
+  toast('تم رفع التوأم الرقمي بنجاح', 'success');
+  renderOEM();
+}
+
+function showTwinDetail(id){
+  const data = getData();
+  const t = data.twins.find(x=>x.id===id);
+  if(!t) return;
+  const orders = data.orders.filter(o=>o.twinId===id);
+  const totalRev = orders.reduce((s,o)=>s+o.total,0);
+  const totalRoy = orders.reduce((s,o)=>s+o.royalty,0);
+
+  const body = `
+    <div class="detail-row"><div class="detail-label">رقم القطعة</div><div class="detail-value">${t.partNumber}</div></div>
+    <div class="detail-row"><div class="detail-label">المعرف</div><div class="detail-value">${t.id}</div></div>
+    <div class="detail-row"><div class="detail-label">المادة</div><div class="detail-value ar">${t.material}</div></div>
+    <div class="detail-row"><div class="detail-label">عملية التصنيع</div><div class="detail-value ar">${t.process}</div></div>
+    <div class="detail-row"><div class="detail-label">السعر</div><div class="detail-value gold">${formatNum(t.price)} SAR</div></div>
+    <div class="detail-row"><div class="detail-label">نسبة الإتاوة</div><div class="detail-value">${t.royalty}%</div></div>
+    <div class="detail-row"><div class="detail-label">المصنع الأصلي</div><div class="detail-value ar">${t.oem||'—'}</div></div>
+    <div class="detail-row"><div class="detail-label">تاريخ الإنشاء</div><div class="detail-value">${t.createdAt}</div></div>
+    <div class="detail-row"><div class="detail-label">الحالة</div><div class="detail-value"><span class="status-badge active">نشط</span></div></div>
+    ${t.desc ? `<div style="margin-top:14px;padding:12px;background:var(--surface-2);border-radius:10px;font-size:13px;color:var(--text-dim);line-height:1.7">${t.desc}</div>`:''}
+
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px">إحصائيات الاستخدام</div>
+      <div class="quick-stats">
+        <div class="quick-stat"><div class="quick-stat-label">عدد الطلبات</div><div class="quick-stat-value">${orders.length}</div></div>
+        <div class="quick-stat"><div class="quick-stat-label">إجمالي الإيرادات</div><div class="quick-stat-value">${formatNumShort(totalRev)} <span class="unit">SAR</span></div></div>
+        <div class="quick-stat"><div class="quick-stat-label">إجمالي الإتاوات</div><div class="quick-stat-value">${formatNumShort(totalRoy)} <span class="unit">SAR</span></div></div>
+        <div class="quick-stat"><div class="quick-stat-label">معدل النجاح</div><div class="quick-stat-value">${orders.length>0 ? Math.round((orders.filter(o=>o.status==='delivered').length/orders.length)*100) : 0}%</div></div>
+      </div>
+    </div>
+  `;
+  openModal(t.name, body);
+}
+
+function deleteTwin(id){
+  const data = getData();
+  const t = data.twins.find(x=>x.id===id);
+  if(!t) return;
+  const body = `
+    <div style="text-align:center;padding:8px 0">
+      <div style="width:54px;height:54px;border-radius:50%;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--danger)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
+      </div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">حذف التوأم الرقمي</div>
+      <div style="font-size:12px;color:var(--text-dim);line-height:1.7">سيتم حذف "<strong style="color:var(--text)">${t.name}</strong>" نهائياً</div>
+    </div>
+  `;
+  const footer = `
+    <button class="btn-secondary" onclick="closeModal()">إلغاء</button>
+    <button class="btn-primary" style="margin:0;background:linear-gradient(135deg,#f87171,#dc2626);color:#fff" onclick="doDeleteTwin('${id}')">تأكيد الحذف</button>
+  `;
+  openModal('تأكيد الحذف', body, footer);
+}
+function doDeleteTwin(id){
+  const data = getData();
+  data.twins = data.twins.filter(t=>t.id!==id);
+  saveData(data);
+  closeModal();
+  toast('تم الحذف', 'success');
+  renderOEM();
+}
+
+/* ============================================================
+   PAGE 3: BUYER PORTAL
+============================================================ */
+let buyerFilter = 'all';
+function setBuyerFilter(f){
+  buyerFilter = f;
+  document.querySelectorAll('#buyerFilters .filter-pill').forEach(p=>p.classList.toggle('active', p.dataset.filter===f));
+  renderBuyer();
+}
+
+function renderBuyer(){
+  const data = getData() || EMPTY_DATA;
+  const q = (document.getElementById('buyerSearch').value || '').toLowerCase().trim();
+  let twins = data.twins;
+  if(buyerFilter !== 'all'){
+    twins = twins.filter(t=>{
+      const k = processIcon(t.process);
+      if(buyerFilter==='metal') return k==='metal';
+      if(buyerFilter==='polymer') return k==='polymer';
+      if(buyerFilter==='cnc') return k==='cnc';
+      return true;
+    });
+  }
+  if(q){
+    twins = twins.filter(t=>(t.name||'').toLowerCase().includes(q) || (t.partNumber||'').toLowerCase().includes(q));
+  }
+
+  const c = document.getElementById('buyerList');
+  if(twins.length===0){
+    c.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <div>${data.twins.length===0?'المخزون السحابي فارغ حالياً':'لا توجد نتائج مطابقة'}</div>
+    </div>`;
+  } else {
+    c.innerHTML = twins.map(t=>`
+      <div class="part-card">
+        <div class="part-card-top">
+          <div class="part-card-info">
+            <div class="part-card-name">${t.name}</div>
+            <div class="part-card-num">${t.partNumber}</div>
+          </div>
+          <div class="part-card-price">${formatNum(t.price)}<div class="currency">SAR</div></div>
+        </div>
+        <div class="part-card-meta">
+          <span class="part-tag gold">${t.process}</span>
+          <span class="part-tag">${t.material}</span>
+          ${t.oem ? `<span class="part-tag">${t.oem}</span>`:''}
+        </div>
+        ${t.desc ? `<div class="part-card-desc">${t.desc}</div>`:''}
+        <div class="part-card-actions">
+          <div class="part-card-btn ghost" onclick="showTwinDetail('${t.id}')">التفاصيل</div>
+          <div class="part-card-btn gold" onclick="orderTwin('${t.id}')">طلب ترخيص</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Cart bar
+  const cart = getCart();
+  const bar = document.getElementById('buyerCartBar');
+  if(cart.length>0){
+    bar.style.display='flex';
+    const total = cart.reduce((s,i)=>s+(i.price*i.qty),0);
+    document.getElementById('cartSummary').textContent = `${cart.length} طلبات · ${formatNumShort(total)} SAR`;
+  } else {
+    bar.style.display='none';
+  }
+}
+
+function orderTwin(id){
+  const data = getData();
+  const t = data.twins.find(x=>x.id===id);
+  if(!t) return;
+  let qty = 1;
+  const body = `
+    <div class="detail-row"><div class="detail-label">القطعة</div><div class="detail-value ar">${t.name}</div></div>
+    <div class="detail-row"><div class="detail-label">رقم القطعة</div><div class="detail-value">${t.partNumber}</div></div>
+    <div class="detail-row"><div class="detail-label">سعر الوحدة</div><div class="detail-value gold">${formatNum(t.price)} SAR</div></div>
+    <div class="detail-row"><div class="detail-label">العملية</div><div class="detail-value ar">${t.process}</div></div>
+
+    <div style="margin-top:16px">
+      <label class="form-label">الكمية المطلوبة</label>
+      <div class="stepper">
+        <button onclick="stepperChange('qtyVal',-1,1)">−</button>
+        <div class="stepper-val" id="qtyVal">1</div>
+        <button onclick="stepperChange('qtyVal',1)">+</button>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label class="form-label">المصنع المعتمد</label>
+      <select class="form-select" id="orderCompany">
+        ${data.companies.map(c=>`<option value="${c.id}">${c.name} · ${c.city}</option>`).join('')}
+      </select>
+    </div>
+
+    <div style="margin-top:14px">
+      <label class="form-label">اسم المشتري / الجهة</label>
+      <input class="form-input" id="orderBuyer" placeholder="اسم الشركة المشترية" value="">
+    </div>
+
+    <div style="margin-top:18px;padding:14px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.2);border-radius:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-bottom:6px">
+        <span>الإجمالي المتوقع</span>
+        <span id="totalCalc" style="color:var(--gold);font-weight:800;font-size:18px;font-family:'Inter',sans-serif">${formatNum(t.price)} SAR</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-mute)">
+        <span>الإتاوة (${t.royalty}%)</span>
+        <span id="royaltyCalc">${formatNum(t.price*t.royalty/100)} SAR</span>
+      </div>
+    </div>
+  `;
+  const footer = `
+    <button class="btn-secondary" onclick="closeModal()">إلغاء</button>
+    <button class="btn-primary" style="margin:0" onclick="confirmOrder('${id}')">تأكيد الطلب</button>
+  `;
+  openModal('طلب ترخيص تصنيع', body, footer);
+
+  setTimeout(()=>{
+    const valEl = document.getElementById('qtyVal');
+    if(!valEl) return;
+    const observer = new MutationObserver(()=>{
+      const q = parseInt(valEl.textContent)||1;
+      document.getElementById('totalCalc').textContent = formatNum(t.price*q)+' SAR';
+      document.getElementById('royaltyCalc').textContent = formatNum(t.price*q*t.royalty/100)+' SAR';
+    });
+    observer.observe(valEl,{childList:true,characterData:true,subtree:true});
+  },0);
+}
+
+function stepperChange(id, delta, min=1){
+  const el = document.getElementById(id);
+  let v = parseInt(el.textContent)||0;
+  v = Math.max(min, v+delta);
+  el.textContent = v;
+}
+
+function confirmOrder(twinId){
+  const data = getData();
+  const t = data.twins.find(x=>x.id===twinId);
+  const qty = parseInt(document.getElementById('qtyVal').textContent)||1;
+  const companyId = document.getElementById('orderCompany').value;
+  const buyer = document.getElementById('orderBuyer').value.trim() || 'مشترٍ غير محدد';
+  const company = data.companies.find(c=>c.id===companyId) || {name:'—', iktva:80};
+
+  const order = {
+    id: 'ORD-' + (2087 + data.orders.length + 1),
+    twinId: t.id,
+    name: t.name,
+    partNumber: t.partNumber,
+    qty,
+    total: t.price*qty,
+    royalty: Math.round(t.price*qty*t.royalty/100),
+    status: 'pending',
+    companyId,
+    companyName: company.name,
+    buyer,
+    date: todayISO(),
+    lcaPercent: company.iktva || 80
+  };
+
+  data.orders.unshift(order);
+  data.licenses = (data.licenses||0) + 1;
+  saveData(data);
+
+  closeModal();
+  toast('تم تقديم طلب الترخيص بنجاح', 'success');
+  setTimeout(()=>navTo('orders'), 600);
+}
+
+function showCart(){
+  toast('السلة المتقدمة قريباً — استخدم زر "طلب ترخيص" مباشرة', '');
+}
+
+/* ============================================================
+   PAGE 4: ORDERS
+============================================================ */
+let orderFilter = 'all';
+function setOrderFilter(f){
+  orderFilter = f;
+  document.querySelectorAll('#orderFilters .filter-pill').forEach(p=>p.classList.toggle('active', p.dataset.filter===f));
+  renderOrdersList();
+}
+
+function renderOrdersPage(){
+  const data = getData() || EMPTY_DATA;
+  const counts = {all:data.orders.length};
+  ['pending','licensed','printing','delivered','failed'].forEach(s=>{
+    counts[s] = data.orders.filter(o=>o.status===s).length;
+  });
+  Object.keys(counts).forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    if(el) el.textContent = counts[k];
+  });
+  renderOrdersList();
+}
+
+function renderOrdersList(){
+  const data = getData() || EMPTY_DATA;
+  let orders = data.orders;
+  if(orderFilter !== 'all') orders = orders.filter(o=>o.status===orderFilter);
+  orders = [...orders].sort((a,b)=>b.date.localeCompare(a.date));
+
+  const c = document.getElementById('ordersFullContainer');
+  if(orders.length===0){
+    c.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg>
+      <div>${data.orders.length===0 ? 'لا توجد طلبات تصنيع بعد' : 'لا توجد طلبات بهذه الحالة'}</div>
+      ${data.orders.length===0?`<div class="empty-state-action" onclick="navTo('buyer')">ابدأ من بوابة المشتري ›</div>`:''}
+    </div>`;
+    return;
+  }
+  c.innerHTML = `<div class="orders-list">${orders.map(o=>`
+    <div class="order-row" onclick="showOrderDetail('${o.id}')">
+      <div class="order-info">
+        <div class="order-id">${o.id}</div>
+        <div class="order-name">${o.name}</div>
+        <div class="order-meta">${o.partNumber} · ${o.qty} وحدة · ${o.buyer}</div>
+        <div class="order-meta">${o.companyName} · ${o.date}</div>
+      </div>
+      <div class="order-side">
+        <div class="order-amount">${formatNum(o.total)} <span style="font-size:10px;color:var(--text-mute)">SAR</span></div>
+        <span class="status-badge ${o.status}">${statusLabel(o.status)}</span>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function showOrderDetail(id){
+  const data = getData();
+  const o = data.orders.find(x=>x.id===id);
+  if(!o) return;
+
+  const stages = ['pending','licensed','printing','delivered'];
+  const isFailed = o.status==='failed';
+  const currentIdx = isFailed ? -1 : stages.indexOf(o.status);
+
+  const stageLabels = {pending:'بانتظار الموافقة', licensed:'صدور الترخيص', printing:'بدء التصنيع', delivered:'التسليم النهائي'};
+  const stageTimes = isFailed ? {} : {
+    pending: o.date,
+    licensed: currentIdx>=1 ? o.date : '',
+    printing: currentIdx>=2 ? o.date : '',
+    delivered: currentIdx>=3 ? o.date : ''
+  };
+
+  const timeline = isFailed
+    ? `<div style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:14px;text-align:center">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.5" style="margin-bottom:6px"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <div style="color:#f87171;font-weight:700;font-size:14px">فشل تنفيذ الطلب</div>
+        <div style="color:var(--text-mute);font-size:11px;margin-top:4px">عدم استيفاء معايير الجودة أو المحتوى المحلي</div>
+      </div>`
+    : `<div class="timeline">${stages.map((s,i)=>`
+        <div class="timeline-item ${i<currentIdx?'done':i===currentIdx?'current':''}">
+          <div class="timeline-dot"></div>
+          <div class="timeline-title">${stageLabels[s]}</div>
+          <div class="timeline-time">${stageTimes[s] || (i<=currentIdx?o.date:'—')}</div>
+        </div>
+      `).join('')}</div>`;
+
+  const next = nextStatus(o.status);
+  const advanceBtn = next ? `<button class="btn-primary" style="margin:0" onclick="advanceOrder('${o.id}')">تحديث للحالة التالية ›</button>` : '';
+  const failBtn = (o.status==='pending'||o.status==='licensed'||o.status==='printing') ? `<button class="btn-secondary" onclick="failOrder('${o.id}')">تسجيل فشل</button>` : '';
+
+  const body = `
+    <div class="detail-row"><div class="detail-label">رقم الطلب</div><div class="detail-value">${o.id}</div></div>
+    <div class="detail-row"><div class="detail-label">القطعة</div><div class="detail-value ar">${o.name}</div></div>
+    <div class="detail-row"><div class="detail-label">رقم القطعة</div><div class="detail-value">${o.partNumber}</div></div>
+    <div class="detail-row"><div class="detail-label">الكمية</div><div class="detail-value">${o.qty} وحدة</div></div>
+    <div class="detail-row"><div class="detail-label">الإجمالي</div><div class="detail-value gold">${formatNum(o.total)} SAR</div></div>
+    <div class="detail-row"><div class="detail-label">الإتاوة</div><div class="detail-value">${formatNum(o.royalty)} SAR</div></div>
+    <div class="detail-row"><div class="detail-label">المشتري</div><div class="detail-value ar">${o.buyer}</div></div>
+    <div class="detail-row"><div class="detail-label">المصنع المنفّذ</div><div class="detail-value ar">${o.companyName}</div></div>
+    <div class="detail-row"><div class="detail-label">المحتوى المحلي</div><div class="detail-value">${o.lcaPercent}%</div></div>
+    <div class="detail-row"><div class="detail-label">تاريخ الإنشاء</div><div class="detail-value">${o.date}</div></div>
+    <div class="detail-row"><div class="detail-label">الحالة</div><div class="detail-value"><span class="status-badge ${o.status}">${statusLabel(o.status)}</span></div></div>
+
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px">دورة الحياة</div>
+      ${timeline}
+    </div>
+  `;
+  const footer = (advanceBtn || failBtn) ? `${failBtn || ''}${advanceBtn || ''}` : '';
+  openModal('تفاصيل الطلب', body, footer);
+}
+
+function advanceOrder(id){
+  const data = getData();
+  const o = data.orders.find(x=>x.id===id);
+  if(!o) return;
+  const next = nextStatus(o.status);
+  if(!next) return;
+  o.status = next;
+  if(next==='delivered'){
+    data.licenses = Math.max(0, (data.licenses||0) - 1);
+  }
+  saveData(data);
+  closeModal();
+  toast('تم تحديث حالة الطلب: '+statusLabel(next), 'success');
+  renderOrdersPage();
+}
+
+function failOrder(id){
+  const body = `
+    <div style="text-align:center;padding:8px 0">
+      <div style="width:54px;height:54px;border-radius:50%;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--danger)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">تسجيل الطلب كفاشل</div>
+      <div style="font-size:12px;color:var(--text-dim);line-height:1.7">لن يمكن التراجع عن هذا الإجراء</div>
+    </div>
+  `;
+  const footer = `
+    <button class="btn-secondary" onclick="showOrderDetail('${id}')">رجوع</button>
+    <button class="btn-primary" style="margin:0;background:linear-gradient(135deg,#f87171,#dc2626);color:#fff" onclick="doFailOrder('${id}')">تأكيد الفشل</button>
+  `;
+  openModal('تسجيل فشل', body, footer);
+}
+function doFailOrder(id){
+  const data = getData();
+  const o = data.orders.find(x=>x.id===id);
+  if(!o) return;
+  o.status = 'failed';
+  data.licenses = Math.max(0, (data.licenses||0) - 1);
+  saveData(data);
+  closeModal();
+  toast('تم تسجيل الطلب كفاشل', 'error');
+  renderOrdersPage();
+}
+
+/* ============================================================
+   PAGE 5: REGULATORY
+============================================================ */
+function renderRegulatory(){
+  const data = getData() || EMPTY_DATA;
+  const meta = computeMeta(data);
+  const mode = getMode();
+
+  document.getElementById('kpiCompliance').textContent = meta.regCompliance + '%';
+  document.getElementById('kpiIktva').textContent = formatNumShort(meta.iktvaCredits);
+  document.getElementById('kpiFailed').textContent = meta.failedOrders;
+  document.getElementById('totalOrdersRef').textContent = meta.totalOrders;
+
+  if(mode==='demo' && meta.regCompliance>0){
+    setTrend('trendCompliance','+2.4% عن السابق', true);
+  } else {
+    document.getElementById('trendCompliance').style.display='none';
+  }
+
+  // LCA table
+  const lca = document.getElementById('lcaTable');
+  if(data.orders.length===0){
+    lca.innerHTML = `<div class="empty-state" style="padding:24px"><div>لا توجد طلبات لإنشاء تقرير</div></div>`;
+  } else {
+    const recent = [...data.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+    lca.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse">
+      <thead><tr style="border-bottom:1px solid var(--border);color:var(--text-dim);font-size:11px">
+        <th style="text-align:right;padding:8px 4px;font-weight:600">الطلب</th>
+        <th style="text-align:right;padding:8px 4px;font-weight:600">الشركة</th>
+        <th style="text-align:right;padding:8px 4px;font-weight:600">% المحلي</th>
+        <th style="text-align:right;padding:8px 4px;font-weight:600">IKTVA</th>
+      </tr></thead>
+      <tbody>${recent.map(o=>{
+        const compliant = o.lcaPercent>=70;
+        return `<tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:10px 4px;font-family:'Inter',sans-serif">${o.id}</td>
+          <td style="padding:10px 4px;font-size:11px">${o.companyName.split(' ').slice(0,2).join(' ')}</td>
+          <td style="padding:10px 4px;color:var(--gold);font-weight:700">${o.lcaPercent}%</td>
+          <td style="padding:10px 4px"><span class="status-badge ${compliant?'compliant':'review'}">${compliant?'مطابق':'مراجعة'}</span></td>
+        </tr>`;
+      }).join('')}</tbody></table></div>`;
+  }
+
+  // Compliance per company
+  const compList = document.getElementById('complianceList');
+  if(data.companies.length===0){
+    compList.innerHTML = `<div class="empty-state" style="padding:24px"><div>لا توجد شركات معتمدة</div></div>`;
+  } else {
+    compList.innerHTML = data.companies.slice(0,8).map(c=>{
+      const pct = c.iktva || 0;
+      const cls = pct>=90?'success':pct>=70?'':'danger';
+      return `<div class="comp-row">
+        <div class="comp-name">${c.name}</div>
+        <div class="comp-bar-wrap"><div class="progress"><div class="progress-bar ${cls}" style="width:${pct}%"></div></div></div>
+        <div class="comp-pct">${pct}%</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ============================================================
+   PAGE 6: ANALYTICS
+============================================================ */
+function renderAnalytics(){
+  const data = getData() || EMPTY_DATA;
+  const meta = computeMeta(data);
+
+  document.getElementById('anRevenue').textContent = formatNumShort(meta.totalRevenue);
+  document.getElementById('anRoyalties').textContent = formatNumShort(meta.totalRoyalties);
+  document.getElementById('anTwins').textContent = data.twins.length;
+  document.getElementById('anDelivery').textContent = meta.deliveryRate + '%';
+
+  // Status donut
+  const statuses = ['pending','licensed','printing','delivered','failed'];
+  const statusColors = {pending:'#fbbf24', licensed:'#34d399', printing:'#D4AF37', delivered:'#818cf8', failed:'#f87171'};
+  const counts = {};
+  statuses.forEach(s=>counts[s]=data.orders.filter(o=>o.status===s).length);
+  const total = data.orders.length;
+
+  document.getElementById('donutTotal').textContent = total;
+
+  const donut = document.getElementById('statusDonut');
+  if(total>0){
+    let acc=0;
+    const grad = statuses.map(s=>{
+      const start = (acc/total)*360;
+      acc += counts[s];
+      const end = (acc/total)*360;
+      return `${statusColors[s]} ${start}deg ${end}deg`;
+    }).join(',');
+    donut.style.background = `conic-gradient(${grad})`;
+  } else {
+    donut.style.background = 'var(--surface-2)';
+  }
+
+  const legend = document.getElementById('statusLegend');
+  legend.innerHTML = statuses.map(s=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${statusColors[s]}"></div>
+      <div class="legend-text">${statusLabel(s)}</div>
+      <div class="legend-val">${counts[s]}</div>
+    </div>
+  `).join('');
+
+  // Revenue chart
+  const chart = document.getElementById('revenueChart');
+  let monthly = data.monthlyRevenue && data.monthlyRevenue.length>0 ? data.monthlyRevenue : [];
+  if(monthly.length===0){
+    // Build from orders by month
+    const byMonth = {};
+    data.orders.forEach(o=>{
+      const m = o.date.slice(0,7);
+      byMonth[m] = (byMonth[m]||0) + o.total;
+    });
+    monthly = Object.entries(byMonth).sort().slice(-6).map(([m,v])=>({month:m.slice(5), value:v}));
+  }
+  if(monthly.length===0){
+    chart.innerHTML = `<div class="empty-state" style="width:100%;padding:30px"><div>لا توجد بيانات إيرادات بعد</div></div>`;
+  } else {
+    const max = Math.max(...monthly.map(x=>x.value),1);
+    chart.innerHTML = monthly.map(m=>{
+      const h = (m.value/max)*100;
+      return `<div class="bar-col">
+        <div style="flex:1;display:flex;align-items:flex-end;width:100%;position:relative">
+          <div class="bar" style="height:${h}%">
+            <div class="bar-val">${formatNumShort(m.value)}</div>
+          </div>
+        </div>
+        <div class="bar-label">${m.month}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Top companies
+  const tc = document.getElementById('topCompanies');
+  const compStats = {};
+  data.orders.forEach(o=>{
+    if(!compStats[o.companyId]) compStats[o.companyId] = {name:o.companyName, count:0, revenue:0};
+    compStats[o.companyId].count++;
+    compStats[o.companyId].revenue += o.total;
+  });
+  const topComp = Object.values(compStats).sort((a,b)=>b.revenue-a.revenue).slice(0,5);
+  if(topComp.length===0){
+    tc.innerHTML = `<div class="empty-state" style="padding:24px"><div>لا توجد بيانات بعد</div></div>`;
+  } else {
+    const max = topComp[0].revenue;
+    tc.innerHTML = topComp.map((c,i)=>`
+      <div style="padding:12px 0;border-bottom:1px solid var(--border);${i===topComp.length-1?'border:none':''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="font-size:13px;font-weight:600">${c.name}</div>
+          <div style="font-size:13px;font-weight:700;color:var(--gold);font-family:'Inter',sans-serif">${formatNumShort(c.revenue)} <span style="font-size:10px;color:var(--text-mute)">SAR</span></div>
+        </div>
+        <div class="progress"><div class="progress-bar" style="width:${(c.revenue/max)*100}%"></div></div>
+        <div style="font-size:10px;color:var(--text-mute);margin-top:4px">${c.count} طلبات</div>
+      </div>
+    `).join('');
+  }
+
+  // Top twins
+  const tt = document.getElementById('topTwins');
+  const twinStats = {};
+  data.orders.forEach(o=>{
+    if(!twinStats[o.twinId]) twinStats[o.twinId] = {name:o.name, partNumber:o.partNumber, count:0, revenue:0};
+    twinStats[o.twinId].count++;
+    twinStats[o.twinId].revenue += o.total;
+  });
+  const topT = Object.values(twinStats).sort((a,b)=>b.count-a.count).slice(0,5);
+  if(topT.length===0){
+    tt.innerHTML = `<div class="empty-state" style="padding:24px"><div>لا توجد بيانات بعد</div></div>`;
+  } else {
+    const max = topT[0].count;
+    tt.innerHTML = topT.map((t,i)=>`
+      <div style="padding:12px 0;border-bottom:1px solid var(--border);${i===topT.length-1?'border:none':''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div>
+            <div style="font-size:13px;font-weight:600">${t.name}</div>
+            <div style="font-size:10px;color:var(--text-mute);font-family:'Inter',sans-serif">${t.partNumber}</div>
+          </div>
+          <div style="font-size:14px;font-weight:800;color:var(--gold);font-family:'Inter',sans-serif">${t.count}<span style="font-size:9px;color:var(--text-mute);font-family:'Tajawal',sans-serif"> طلب</span></div>
+        </div>
+        <div class="progress"><div class="progress-bar" style="width:${(t.count/max)*100}%"></div></div>
+      </div>
+    `).join('');
+  }
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+function renderAll(){
+  const mode = getMode();
+  const pill = document.getElementById('modePill');
+  const label = document.getElementById('modeLabel');
+  pill.classList.remove('demo','real');
+  pill.classList.add(mode);
+  label.textContent = mode==='demo' ? 'DEMO' : 'LIVE';
+  document.getElementById('demoHint').style.display = mode==='demo' ? 'flex' : 'none';
+  // Make first item active
+  document.querySelector('.nav-menu-item[data-page="dashboard"]').classList.add('active');
+  renderDashboard();
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const mode = getMode();
+  if(mode){
+    document.getElementById('splash').style.display='none';
+    document.getElementById('app').style.display='flex';
+    renderAll();
+  }
+});
+</script>
+</body>
+</html>
